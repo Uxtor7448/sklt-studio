@@ -106,7 +106,7 @@ function renderStars(rating) {
 // ========== СТАТИСТИКА С ITCH.IO ==========
 async function loadStats() {
     try {
-        const res = await fetch('stats.json');
+        const res = await fetch('stats.json?v=' + Date.now());
         if (!res.ok) return;
         const data = await res.json();
 
