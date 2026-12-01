@@ -103,6 +103,37 @@ function renderStars(rating) {
     return starsHtml;
 }
 
+// ========== СТАТИСТИКА С ITCH.IO ==========
+async function loadStats() {
+    try {
+        const res = await fetch('stats.json');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (!data.games || !Array.isArray(data.games)) return;
+
+        let totalViews = 0;
+        let totalDownloads = 0;
+
+        data.games.forEach(game => {
+            totalViews += game.views_count || 0;
+            totalDownloads += game.downloads_count || 0;
+        });
+
+        // Обновляем цифры на главной
+        const statNumbers = document.querySelectorAll('.stat-number');
+        if (statNumbers.length >= 3) {
+            statNumbers[1].textContent = totalViews.toLocaleString('ru-RU') + '+';
+            statNumbers[2].textContent = totalDownloads.toLocaleString('ru-RU') + '+';
+        }
+
+        console.log('Stats loaded:', { totalViews, totalDownloads });
+    } catch (e) {
+        console.warn('Не удалось загрузить статистику:', e);
+    }
+}
+
+
 // ========== РЕНДЕР ПРОЕКТОВ ==========
 function renderProjects() {
     const container = document.getElementById('projectsContainer');
@@ -264,3 +295,4 @@ navHome.classList.add('active');
 
 renderProjects();
 renderReviews();
+loadStats();
